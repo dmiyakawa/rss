@@ -1,0 +1,633 @@
+/* 配色は OS の設定に従う(R11)。色はここの変数にまとめ、ダークのときに差し替える */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1f2328;
+  --sidebar-bg: #f6f7f9;
+  --list-bg: #fbfbfc;
+  --border: #e1e4e8;
+  --muted: #6b7280;
+  --hover: #eef0f3;
+  --selected: #dde7fb;
+  --selected-border: #3b6fd8;
+  --accent: #2f5fc4;
+  --clip: #d9870c;
+  --danger: #c4342b;
+  --danger-bg: #fdeceb;
+  --control-bg: #ffffff;
+  --control-hover: #f0f2f5;
+  --code-bg: #f3f4f6;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  --backdrop: rgba(0, 0, 0, 0.3);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1c1e;
+    --text: #e4e4e2;
+    --sidebar-bg: #202124;
+    --list-bg: #1f2022;
+    --border: #34363a;
+    --muted: #9a9ca1;
+    --hover: #2a2c30;
+    --selected: #283a5c;
+    --selected-border: #7b9bec;
+    --accent: #8aa8ef;
+    --clip: #f0b44a;
+    --danger: #f08a82;
+    --danger-bg: #3a2322;
+    --control-bg: #2a2c30;
+    --control-hover: #34363a;
+    --code-bg: #26282b;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+    --backdrop: rgba(0, 0, 0, 0.55);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+a.button {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+
+a.button:hover,
+button:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+input[type='text'],
+input[type='url'],
+input[type='number'],
+select {
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--control-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  text-align: center;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---- 全体の配置 ---- */
+
+.app {
+  display: grid;
+  grid-template-columns: 240px minmax(280px, 400px) 1fr;
+  height: 100%;
+}
+
+.app.settings-mode {
+  grid-template-columns: 240px 1fr;
+}
+
+.pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.banner {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 6px 14px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 8px;
+  padding: 6px 14px;
+  box-shadow: var(--shadow);
+}
+
+/* ---- 左:カテゴリとフィード ---- */
+
+.sidebar {
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar .app-name {
+  font-weight: 600;
+  padding: 10px 12px 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar nav {
+  flex: 1;
+  overflow: auto;
+  padding: 0 4px 8px;
+}
+
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.side-item:hover {
+  background: var(--hover);
+}
+
+.side-item.current {
+  background: var(--selected);
+}
+
+.side-item .label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-item.has-unread .label {
+  font-weight: 600;
+}
+
+.side-item .count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.side-item.feed {
+  padding-left: 26px;
+}
+
+.side-item .twisty {
+  display: inline-block;
+  flex: none;
+  text-align: center;
+  width: 14px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-item .error-mark {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.sidebar .section-gap {
+  height: 8px;
+}
+
+.sidebar footer {
+  border-top: 1px solid var(--border);
+  padding: 6px 4px;
+}
+
+/* ---- 中央:記事の一覧 ---- */
+
+.list-pane {
+  background: var(--list-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.list-head h2 {
+  font-size: 15px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-body {
+  flex: 1;
+  overflow: auto;
+}
+
+.list-item {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 2px 6px;
+  padding: 6px 10px 6px 8px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.list-item:hover {
+  background: var(--hover);
+}
+
+.list-item.selected {
+  background: var(--selected);
+  border-left-color: var(--selected-border);
+}
+
+.list-item .title {
+  grid-column: 2 / 4;
+  overflow-wrap: anywhere;
+}
+
+.list-item.unread .title {
+  font-weight: 600;
+}
+
+.list-item.read .title {
+  color: var(--muted);
+}
+
+.list-item .clip {
+  grid-row: 1 / 3;
+  color: var(--clip);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.list-item .meta {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-item .date {
+  grid-column: 3;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.list-end {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---- 右:本文 ---- */
+
+.article-pane {
+  padding: 0;
+}
+
+.article {
+  max-width: 46em;
+  margin: 0 auto;
+  padding: 20px 28px 60vh;
+}
+
+.article h1 {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+
+.article h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article h1 a:hover {
+  text-decoration: underline;
+}
+
+.article .byline {
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.article .byline .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.article .byline button.on {
+  color: var(--clip);
+  border-color: var(--clip);
+}
+
+.content {
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.content img,
+.content video {
+  max-width: 100%;
+  height: auto;
+}
+
+.content pre {
+  background: var(--code-bg);
+  padding: 10px 12px;
+  border-radius: 6px;
+  overflow: auto;
+  line-height: 1.5;
+}
+
+.content code {
+  background: var(--code-bg);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.content pre code {
+  background: none;
+  padding: 0;
+}
+
+.content blockquote {
+  margin: 1em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+
+.content table {
+  border-collapse: collapse;
+  display: block;
+  overflow: auto;
+}
+
+.content th,
+.content td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 40px 24px;
+  text-align: center;
+}
+
+/* ---- 設定 ---- */
+
+.settings {
+  padding: 16px 28px 80px;
+  max-width: 980px;
+}
+
+.settings h1 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.settings h2 {
+  font-size: 16px;
+  margin: 28px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings .row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+
+.settings .error {
+  color: var(--danger);
+}
+
+.settings table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.settings td,
+.settings th {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.settings th {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.settings .feed-title-input {
+  width: 100%;
+}
+
+.settings .feed-url {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.settings .feed-status {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.settings .feed-status .error {
+  white-space: normal;
+}
+
+.settings .cat-group td {
+  background: var(--sidebar-bg);
+  font-weight: 600;
+}
+
+.keychip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 4px;
+}
+
+.keychip button {
+  border: none;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+}
+
+.keychip.conflict kbd {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.capturing {
+  outline: 2px solid var(--accent);
+}
+
+/* ---- ダイアログ ---- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.dialog {
+  background: var(--bg);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  max-width: 90vw;
+  max-height: 85vh;
+  overflow: auto;
+}
+
+.dialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.dialog table td {
+  padding: 3px 8px;
+}
+
+/* ---- 狭い画面:1 つずつ出す ---- */
+
+.back {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .app,
+  .app.settings-mode {
+    grid-template-columns: 1fr;
+  }
+
+  .app > .pane {
+    display: none;
+  }
+
+  .app[data-pane='side'] > .sidebar,
+  .app[data-pane='list'] > .list-pane,
+  .app[data-pane='article'] > .article-pane,
+  .app.settings-mode > .settings-pane {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app.settings-mode > .sidebar {
+    display: none;
+  }
+
+  .back {
+    display: inline-block;
+  }
+
+  .article {
+    padding: 12px 14px 40vh;
+  }
+
+  .settings {
+    padding: 12px 14px 60px;
+  }
+}
