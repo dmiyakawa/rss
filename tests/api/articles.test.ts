@@ -96,6 +96,8 @@ describe('設定', () => {
     expect(r.json.keymap.next).toEqual(['ArrowDown', 'n'])
     // 送らなかった操作は既定のまま
     expect(r.json.keymap.prev).toEqual(['p', 'k'])
+    // 保存した keymap にない操作(後から増えた操作など)も既定のキーで埋まる
+    expect(r.json.keymap.clear_read).toEqual(['c'])
     expect(r.json.mark_read_on_open).toBe(false)
 
     expect((await s.call('PUT', 'settings', { fetch_interval_minutes: 5 })).status).toBe(400)

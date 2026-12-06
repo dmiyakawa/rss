@@ -13,6 +13,7 @@ export const ACTIONS = [
   { name: 'next_feed', label: '未読のある次のフィード' },
   { name: 'prev_feed', label: '未読のある前のフィード' },
   { name: 'reload', label: '一覧の読み直し' },
+  { name: 'clear_read', label: '一覧のクリア(既読の記事を一覧から外す)' },
   { name: 'help', label: 'キー一覧の表示' },
 ] as const
 

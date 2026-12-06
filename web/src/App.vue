@@ -252,6 +252,25 @@ async function markAllRead() {
   }
 }
 
+/**
+ * 一覧のクリア。既読の記事を一覧から外す(DB からは消さない)。
+ * 今選んでいる記事は、既読でも残す
+ */
+function clearRead() {
+  const keepId = selected.value?.id ?? null
+  const before = items.value.length
+  const kept = items.value.filter((a) => !a.is_read || a.id === keepId)
+  if (kept.length === before) {
+    showToast('外す既読の記事はありません')
+    return
+  }
+  items.value = kept
+  selectedIndex.value = keepId === null ? -1 : kept.findIndex((a) => a.id === keepId)
+  showToast(`既読の記事 ${before - kept.length} 件を一覧から外しました`)
+  // 外した分だけ一覧が短くなったので、続きがあれば読んでおく
+  if (kept.length < 20) loadMore()
+}
+
 async function setUnreadOnly(value: boolean) {
   if (!settings.value) return
   settings.value = { ...settings.value, unread_only: value }
@@ -330,6 +349,7 @@ const handlers: Record<Action, () => void> = {
   next_feed: () => moveFeed(1),
   prev_feed: () => moveFeed(-1),
   reload: () => void reload(),
+  clear_read: clearRead,
   help: () => (showHelp.value = !showHelp.value),
 }
 
@@ -421,6 +441,7 @@ function onSettingsChanged(s: Settings) {
         @more="loadMore"
         @reload="reload"
         @mark-all-read="markAllRead"
+        @clear-read="clearRead"
         @set-unread-only="setUnreadOnly"
         @back="pane = 'side'"
       />

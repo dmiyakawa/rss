@@ -19,6 +19,7 @@ const emit = defineEmits<{
   more: []
   reload: []
   markAllRead: []
+  clearRead: []
   setUnreadOnly: [value: boolean]
   back: []
 }>()
@@ -63,6 +64,7 @@ defineExpose({
         <option value="all">すべて</option>
       </select>
       <button type="button" v-if="!isClips" title="表示中の一覧をすべて既読にする" @click="emit('markAllRead')">すべて既読</button>
+      <button type="button" title="既読の記事を一覧から外す(今選んでいる記事は残す)" @click="emit('clearRead')">クリア</button>
       <button type="button" title="読み直す" @click="emit('reload')">↻</button>
     </div>
     <div class="list-body" ref="body" @scroll.passive="onScroll">

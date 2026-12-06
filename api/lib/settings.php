@@ -14,6 +14,7 @@ const DEFAULT_KEYMAP = [
     'next_feed' => ['N'],
     'prev_feed' => ['P'],
     'reload' => ['r'],
+    'clear_read' => ['c'],
     'help' => ['?'],
 ];
 
