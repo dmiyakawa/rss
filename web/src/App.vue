@@ -186,13 +186,26 @@ function adjustUnread(a: ArticleSummary, delta: number) {
   if (f) f.unread = Math.max(0, f.unread + delta)
 }
 
+// 同じ記事への保存は、送った順に1つずつ送る。続けて押したとき(u を2回など)に、
+// サーバに届く順が入れ替わって、最後に押した状態と違う状態が残るのを防ぐ
+const patchChains = new Map<number, Promise<unknown>>()
+function patchInOrder(id: number, patch: { read?: boolean; clipped?: boolean }) {
+  const prev = patchChains.get(id) ?? Promise.resolve()
+  const p = prev.catch(() => {}).then(() => api.patchArticle(id, patch))
+  patchChains.set(id, p)
+  p.finally(() => {
+    if (patchChains.get(id) === p) patchChains.delete(id)
+  }).catch(() => {})
+  return p
+}
+
 async function setRead(a: ArticleSummary, read: boolean) {
   if (a.is_read === read) return
   a.is_read = read
   adjustUnread(a, read ? -1 : 1)
   touch()
   try {
-    await api.patchArticle(a.id, { read })
+    await patchInOrder(a.id, { read })
   } catch (e) {
     a.is_read = !read
     adjustUnread(a, read ? 1 : -1)
@@ -206,7 +219,7 @@ async function setClipped(a: ArticleSummary, clipped: boolean) {
   if (tree.value) tree.value.clips += clipped ? 1 : -1
   touch()
   try {
-    await api.patchArticle(a.id, { clipped })
+    await patchInOrder(a.id, { clipped })
     showToast(clipped ? 'クリップしました' : 'クリップを外しました')
   } catch (e) {
     a.clipped = !clipped
