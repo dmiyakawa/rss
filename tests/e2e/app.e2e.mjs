@@ -234,8 +234,8 @@ try {
     await page.keyboard.press('A')
     await page.locator('.toast', { hasText: '既読にしました' }).waitFor()
     assert.ok(dialogs.some((d) => d.startsWith('confirm:')))
-    const tree = await api('GET', 'tree')
-    assert.equal(tree.feeds.find((f) => f.id === tech.id).unread, 0)
+    const left = (await api('GET', `articles?view=feed:${tech.id}&unread=1`)).items
+    assert.deepEqual(left.map((a) => a.title), [], '既読にならなかった記事がある')
     assert.equal(await page.locator('.side-item', { hasText: '技術ブログ' }).locator('.count').count(), 0)
   })
 
@@ -302,6 +302,8 @@ try {
     await clipRow.locator('button', { hasText: '追加' }).click()
     await page.keyboard.press('x')
     await page.locator('.settings .error', { hasText: '同じキーが複数の操作に' }).waitFor()
+    await page.locator('table.keymap').screenshot({ path: join(shotDir, 'settings-keymap.png') })
+    await page.locator('.settings table').first().screenshot({ path: join(shotDir, 'settings-feeds.png') })
     await clipRow.locator('button[aria-label="x を外す"]').click()
     await page.locator('.settings .error', { hasText: '同じキーが複数の操作に' }).waitFor({ state: 'detached' })
 

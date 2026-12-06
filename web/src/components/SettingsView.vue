@@ -271,9 +271,11 @@ async function importOpml(ev: Event) {
                 {{ formatWhen(f.last_fetched_at) }}
                 <div class="error" v-if="f.last_error">⚠ {{ f.last_error }}<br />({{ f.error_count }} 回続けて失敗)</div>
               </td>
-              <td style="white-space: nowrap">
-                <button type="button" :disabled="fetching.has(f.id)" @click="fetchNow(f)">{{ fetching.has(f.id) ? '取得中…' : '今すぐ取得' }}</button>
-                <button type="button" class="danger" @click="deleteFeed(f)">削除</button>
+              <td>
+                <div class="feed-actions">
+                  <button type="button" :disabled="fetching.has(f.id)" @click="fetchNow(f)">{{ fetching.has(f.id) ? '取得中…' : '今すぐ取得' }}</button>
+                  <button type="button" class="danger" @click="deleteFeed(f)">削除</button>
+                </div>
               </td>
             </tr>
           </template>
@@ -325,15 +327,20 @@ async function importOpml(ev: Event) {
 
       <h2>キーの割り当て</h2>
       <p class="muted">「追加」を押してから、割り当てたいキーを押してください(<kbd>Esc</kbd> でやめる)。Ctrl・Alt・⌘ との組み合わせは使えません。</p>
-      <table>
+      <table class="keymap">
         <tbody>
           <tr v-for="a in ACTIONS" :key="a.name">
             <td>{{ a.label }}</td>
             <td>
-              <span v-for="k in settings.keymap[a.name]" :key="k" class="keychip" :class="{ conflict: keyConflicts.has(k) }" :title="keyConflicts.has(k) ? '他の操作にも割り当てられています' : ''">
-                <kbd>{{ displayKey(k) }}</kbd>
-                <button type="button" :aria-label="`${displayKey(k)} を外す`" @click="removeKey(a.name, k)">×</button>
-              </span>
+              <div class="keychips">
+                <span v-for="k in settings.keymap[a.name]" :key="k" class="keychip" :class="{ conflict: keyConflicts.has(k) }" :title="keyConflicts.has(k) ? '他の操作にも割り当てられています' : ''">
+                  <kbd>{{ displayKey(k) }}</kbd>
+                  <button type="button" :aria-label="`${displayKey(k)} を外す`" title="このキーを外す" @click="removeKey(a.name, k)">×</button>
+                </span>
+                <span class="muted" v-if="settings.keymap[a.name].length === 0">(なし)</span>
+              </div>
+            </td>
+            <td class="keymap-add">
               <button type="button" :class="{ capturing: capturing === a.name }" @click="startCapture(a.name)">
                 {{ capturing === a.name ? 'キーを押してください…' : '追加' }}
               </button>

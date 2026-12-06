@@ -185,11 +185,30 @@ kbd {
   flex-direction: column;
 }
 
+.sidebar .app-title {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 12px 6px 8px;
+}
+
 .sidebar .app-name {
   font-weight: 600;
-  padding: 10px 12px 6px;
   color: inherit;
   text-decoration: none;
+}
+
+/* restricted/ の一覧へ上がるリンク */
+.up-link {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+.up-link:hover {
+  color: var(--accent);
+  background: var(--hover);
 }
 
 .sidebar nav {
@@ -537,18 +556,57 @@ kbd {
   font-weight: 600;
 }
 
+/* キーの割り当て:キーと「×」を1つの枠にまとめ、枠どうしの間を空ける */
+.keychips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
 .keychip {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-right: 4px;
+  padding: 1px 2px 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--sidebar-bg);
+}
+
+.keychip kbd {
+  border-bottom-width: 1px;
 }
 
 .keychip button {
   border: none;
   background: none;
-  padding: 0 2px;
+  padding: 0 5px;
+  border-radius: 999px;
   color: var(--muted);
+  line-height: 1.4;
+}
+
+.keychip button:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.settings td.keymap-add {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.settings table.keymap td {
+  vertical-align: middle;
+}
+
+/* フィードの操作:「削除」を右端に寄せ、「今すぐ取得」と離す */
+.feed-actions {
+  display: flex;
+  gap: 24px;
+  justify-content: flex-end;
+  white-space: nowrap;
 }
 
 .keychip.conflict kbd {

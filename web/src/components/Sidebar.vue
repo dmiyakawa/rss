@@ -42,7 +42,10 @@ function errorTitle(error: string | null, count: number): string {
 
 <template>
   <aside class="sidebar pane">
-    <a class="app-name" href="#/all">rss</a>
+    <div class="app-title">
+      <a class="up-link" href="../" title="restricted/ に戻る" aria-label="restricted/ に戻る">《</a>
+      <a class="app-name" href="#/all">rss</a>
+    </div>
     <nav>
       <a class="side-item" :class="{ current: currentView === 'all', 'has-unread': (tree?.unread ?? 0) > 0 }" @click.prevent="emit('select', 'all')" href="#/all">
         <span class="twisty"></span>
