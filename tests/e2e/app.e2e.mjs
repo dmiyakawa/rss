@@ -259,14 +259,36 @@ try {
   await step('未読だけ/すべてを切り替えられ、設定に残る', async () => {
     await page.keyboard.press('r')
     await page.locator('.list-end', { hasText: '未読の記事はありません' }).waitFor()
-    await page.locator('.list-head select').selectOption('all')
+    await page.locator('.list-head select[aria-label="表示する記事"]').selectOption('all')
     await page.locator('.list-item').first().waitFor()
     assert.equal(await page.locator('.list-item').count(), 3)
     // 設定の保存は一覧の読み直しと並んで走るので、保存されるまで待つ
     for (let i = 0; i < 50 && (await api('GET', 'settings')).unread_only !== false; i++) await page.waitForTimeout(100)
     assert.equal((await api('GET', 'settings')).unread_only, false)
-    await page.locator('.list-head select').selectOption('unread')
+    await page.locator('.list-head select[aria-label="表示する記事"]').selectOption('unread')
     await page.locator('.list-end', { hasText: '未読の記事はありません' }).waitFor()
+  })
+
+  await step('一覧の上で並び順を古い順に変えられ、設定に残る', async () => {
+    await page.locator('.side-item', { hasText: 'すべての記事' }).click()
+    await page.locator('.list-head select[aria-label="表示する記事"]').selectOption('all')
+    await page.locator('.list-item').first().waitFor()
+    const titles = () => page.locator('.list-item .title').allInnerTexts()
+    const newest = await titles()
+    await page.locator('.list-head select[aria-label="並び順"]').selectOption('oldest')
+    // 読み直しの間は一覧が空になるので、並びが入れ替わるまで待つ
+    const reversed = [...newest].reverse()
+    await page.waitForFunction(
+      (want) => [...document.querySelectorAll('.list-item .title')].map((e) => e.textContent).join('\n') === want,
+      reversed.join('\n'),
+    )
+    assert.equal((await api('GET', 'settings')).sort_order, 'oldest')
+    await page.locator('.list-head select[aria-label="並び順"]').selectOption('newest')
+    await page.waitForFunction(
+      (want) => [...document.querySelectorAll('.list-item .title')].map((e) => e.textContent).join('\n') === want,
+      newest.join('\n'),
+    )
+    await page.locator('.list-head select[aria-label="表示する記事"]').selectOption('unread')
   })
 
   await step('? でキーの一覧を出し、Esc で閉じる', async () => {
@@ -334,11 +356,11 @@ try {
   await step('入力欄にいるときはキー操作をしない', async () => {
     await page.locator('.side-item', { hasText: 'すべての記事' }).click()
     await page.locator('.list-item').first().waitFor()
-    await page.locator('.list-head select').focus()
+    await page.locator('.list-head select[aria-label="表示する記事"]').focus()
     await page.keyboard.press('n')
     // select の中での n は操作にしない(選んでいる記事は変わらない)
     assert.equal(await page.locator('.list-item.selected').count(), 0)
-    await page.locator('.list-head select').blur()
+    await page.locator('.list-head select[aria-label="表示する記事"]').blur()
   })
 
   await step('ダークモードで配色が変わる', async () => {

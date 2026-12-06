@@ -271,6 +271,21 @@ function clearRead() {
   if (kept.length < 20) loadMore()
 }
 
+/** 並び順はサーバが一覧を作るときに使うので、保存してから読み直す */
+async function setSortOrder(value: 'newest' | 'oldest') {
+  if (!settings.value || settings.value.sort_order === value) return
+  const prev = settings.value
+  settings.value = { ...prev, sort_order: value }
+  try {
+    settings.value = await api.saveSettings({ sort_order: value })
+  } catch (e) {
+    settings.value = prev
+    showToast(errorText(e))
+    return
+  }
+  loadList()
+}
+
 async function setUnreadOnly(value: boolean) {
   if (!settings.value) return
   settings.value = { ...settings.value, unread_only: value }
@@ -435,6 +450,7 @@ function onSettingsChanged(s: Settings) {
         :loading="listLoading"
         :has-more="next !== null"
         :unread-only="unreadOnly"
+        :sort-order="settings?.sort_order ?? 'newest'"
         :is-clips="route.view === 'clips'"
         :error="listError"
         @select="(i) => select(i, true)"
@@ -443,6 +459,7 @@ function onSettingsChanged(s: Settings) {
         @mark-all-read="markAllRead"
         @clear-read="clearRead"
         @set-unread-only="setUnreadOnly"
+        @set-sort-order="setSortOrder"
         @back="pane = 'side'"
       />
       <ArticleView

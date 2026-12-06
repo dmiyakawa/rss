@@ -11,6 +11,7 @@ const props = defineProps<{
   loading: boolean
   hasMore: boolean
   unreadOnly: boolean
+  sortOrder: 'newest' | 'oldest'
   isClips: boolean
   error: string
 }>()
@@ -21,6 +22,7 @@ const emit = defineEmits<{
   markAllRead: []
   clearRead: []
   setUnreadOnly: [value: boolean]
+  setSortOrder: [value: 'newest' | 'oldest']
   back: []
 }>()
 
@@ -52,20 +54,33 @@ defineExpose({
 <template>
   <section class="list-pane pane">
     <div class="list-head">
-      <button class="back" type="button" @click="emit('back')">←</button>
-      <h2 :title="title">{{ title }}</h2>
-      <select
-        v-if="!isClips"
-        :value="unreadOnly ? 'unread' : 'all'"
-        aria-label="表示する記事"
-        @change="emit('setUnreadOnly', ($event.target as HTMLSelectElement).value === 'unread')"
-      >
-        <option value="unread">未読だけ</option>
-        <option value="all">すべて</option>
-      </select>
-      <button type="button" v-if="!isClips" title="表示中の一覧をすべて既読にする" @click="emit('markAllRead')">すべて既読</button>
-      <button type="button" title="既読の記事を一覧から外す(今選んでいる記事は残す)" @click="emit('clearRead')">クリア</button>
-      <button type="button" title="読み直す" @click="emit('reload')">↻</button>
+      <div class="list-title">
+        <button class="back" type="button" @click="emit('back')">←</button>
+        <h2 :title="title">{{ title }}</h2>
+        <button type="button" title="読み直す" @click="emit('reload')">↻</button>
+      </div>
+      <div class="list-controls">
+        <select
+          v-if="!isClips"
+          :value="unreadOnly ? 'unread' : 'all'"
+          aria-label="表示する記事"
+          @change="emit('setUnreadOnly', ($event.target as HTMLSelectElement).value === 'unread')"
+        >
+          <option value="unread">未読だけ</option>
+          <option value="all">すべて</option>
+        </select>
+        <select
+          :value="sortOrder"
+          aria-label="並び順"
+          @change="emit('setSortOrder', ($event.target as HTMLSelectElement).value as 'newest' | 'oldest')"
+        >
+          <option value="newest">新しい順</option>
+          <option value="oldest">古い順</option>
+        </select>
+        <span class="spacer"></span>
+        <button type="button" title="既読の記事を一覧から外す(今選んでいる記事は残す)" @click="emit('clearRead')">クリア</button>
+        <button type="button" v-if="!isClips" title="表示中の一覧をすべて既読にする" @click="emit('markAllRead')">すべて既読</button>
+      </div>
     </div>
     <div class="list-body" ref="body" @scroll.passive="onScroll">
       <div
