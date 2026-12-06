@@ -1,0 +1,15 @@
+{
+  "name": "rss",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:api": "vitest run --root tests/api",
+    "test:e2e": "sh scripts/e2e.sh",
+    "test:web": "npm --prefix web test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
