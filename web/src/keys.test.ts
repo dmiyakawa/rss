@@ -24,6 +24,7 @@ const keymap = (over: Partial<Keymap>): Keymap =>
     next_feed: ['N'],
     prev_feed: ['P'],
     reload: ['r'],
+    clear_read: ['c'],
     help: ['?'],
     ...over,
   }) as Keymap

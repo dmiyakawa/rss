@@ -174,6 +174,23 @@ try {
     await waitForArticle(id, (a) => a.is_read === true)
   })
 
+  await step('c で既読の記事を一覧から外す。選んでいる記事は残す', async () => {
+    const selectedId = await page.locator('.list-item.selected').getAttribute('data-id')
+    const readOthers = await page.locator('.list-item.read:not(.selected)').count()
+    const total = await page.locator('.list-item').count()
+    assert.ok(readOthers > 0, '外す対象の既読の記事がない')
+    await page.keyboard.press('c')
+    await page.locator('.toast', { hasText: `既読の記事 ${readOthers} 件を一覧から外しました` }).waitFor()
+    assert.equal(await page.locator('.list-item').count(), total - readOthers)
+    assert.equal(await page.locator('.list-item.read:not(.selected)').count(), 0)
+    assert.equal(await page.locator('.list-item.selected').getAttribute('data-id'), selectedId)
+    // DB からは消えていない
+    assert.equal((await api('GET', 'articles?view=all&unread=0')).items.length, 5)
+    // 読み直すと、未読だけの一覧として出し直す(読み直しても選んでいた記事は外れる)
+    await page.keyboard.press('r')
+    await page.waitForFunction((n) => document.querySelectorAll('.list-item').length === n, total - readOthers - 1)
+  })
+
   await step('危ない本文やタイトルを開いても、スクリプトが動かない', async () => {
     await page.locator('.list-item', { hasText: '危ない記事' }).click()
     await page.locator('.article .content').filter({ hasText: '本文' }).waitFor()
