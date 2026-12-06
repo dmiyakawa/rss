@@ -293,11 +293,25 @@ kbd {
 
 .list-head {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.list-title,
+.list-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.list-controls {
   flex-wrap: wrap;
+}
+
+.list-controls .spacer {
+  flex: 1;
 }
 
 .list-head h2 {
