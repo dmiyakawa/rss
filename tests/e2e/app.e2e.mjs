@@ -52,6 +52,18 @@ ${items
   .join('\n')}</channel></rss>`
 }
 
+/** 画面は API の応答を待たずに変わるので、サーバ側の記事が条件を満たすまで待つ */
+async function waitForArticle(id, pred, timeoutMs = 5000) {
+  const until = Date.now() + timeoutMs
+  let a
+  while (Date.now() < until) {
+    a = await api('GET', `articles/${id}`)
+    if (pred(a)) return a
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  throw new Error(`記事 ${id} が期待した状態になりません: ${JSON.stringify({ is_read: a?.is_read, clipped: a?.clipped })}`)
+}
+
 let browser
 let mainPage = null
 const results = []
@@ -152,14 +164,14 @@ try {
     await page.locator('.article .byline button.on').waitFor()
     assert.equal(await sideCount('クリップ').innerText(), '1')
     const id = Number(await page.locator('.list-item.selected').getAttribute('data-id'))
-    assert.equal((await api('GET', `articles/${id}`)).clipped, true)
+    await waitForArticle(id, (a) => a.clipped === true)
 
     await page.keyboard.press('u')
     await page.locator('.list-item.selected.unread').waitFor()
     await page.waitForFunction(() => document.querySelector('.side-item .count')?.textContent === '4')
     await page.keyboard.press('u')
     await page.locator('.list-item.selected.read').waitFor()
-    assert.equal((await api('GET', `articles/${id}`)).is_read, true)
+    await waitForArticle(id, (a) => a.is_read === true)
   })
 
   await step('危ない本文やタイトルを開いても、スクリプトが動かない', async () => {
@@ -233,6 +245,8 @@ try {
     await page.locator('.list-head select').selectOption('all')
     await page.locator('.list-item').first().waitFor()
     assert.equal(await page.locator('.list-item').count(), 3)
+    // 設定の保存は一覧の読み直しと並んで走るので、保存されるまで待つ
+    for (let i = 0; i < 50 && (await api('GET', 'settings')).unread_only !== false; i++) await page.waitForTimeout(100)
     assert.equal((await api('GET', 'settings')).unread_only, false)
     await page.locator('.list-head select').selectOption('unread')
     await page.locator('.list-end', { hasText: '未読の記事はありません' }).waitFor()
