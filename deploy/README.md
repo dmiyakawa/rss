@@ -16,8 +16,8 @@ URL は `https://example.com/restricted/rss/`。認証は既存の `<Location /r
 # 1. データディレクトリ(root が必要)。DB は初回のアクセスで作られる
 sudo install -d -o www-data -g www-data -m 0750 /var/lib/rss
 
-# 2. アプリを置く(sudo 不要)
-cd ~/src/rss && nvm use && deploy/deploy-app.sh
+# 2. アプリを置く(sudo 不要)。手元(開発マシン)でビルドし、ssh 越しに置く
+cd ~/src/rss && nvm use && deploy/deploy-app.sh <ホスト>:/var/www/html/restricted/rss
 
 # 3. Apache の設定(root が必要)
 #    deploy/apache-rss.conf の中身を、/etc/apache2/sites-available/default-ssl.conf の
@@ -51,9 +51,15 @@ PHP のエラーは、画面からの操作なら `/var/log/apache2/error.log` �
 
 ## 更新
 
+手元(開発マシン)で実行する。ビルドは手元で行い、rsync で ssh 越しに置くので、サーバ側に Node やソースは要らない。
+
 ```sh
-cd ~/src/rss && nvm use && deploy/deploy-app.sh
+cd ~/src/rss && nvm use
+deploy/deploy-app.sh -n <ホスト>:/var/www/html/restricted/rss   # 中身が変わるファイルを見るだけ
+deploy/deploy-app.sh    <ホスト>:/var/www/html/restricted/rss
 ```
+
+サーバの上で直接置くときは、置き場所をパスだけにする(既定は `/var/www/html/restricted/rss`)。
 
 DB のスキーマは、新しい版の最初のアクセス(画面か cron)で自動的に移行される(`api/lib/db.php` の `migrations()`)。
 
