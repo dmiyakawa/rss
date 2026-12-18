@@ -6,6 +6,7 @@ import ArticleView from './components/ArticleView.vue'
 import KeyHelp from './components/KeyHelp.vue'
 import SettingsView from './components/SettingsView.vue'
 import Sidebar from './components/Sidebar.vue'
+import { clampListWidth, LIST_WIDTH_BASE, loadListWidth, saveListWidth } from './layout'
 import { buildLookup, isTypingTarget, keyName, type Action } from './keys'
 import { adjacentUnreadFeed, groupFeeds, hashOf, routeFromHash, viewTitle, type Route } from './views'
 
@@ -340,6 +341,35 @@ function moveFeed(dir: 1 | -1) {
   else showToast('未読のあるフィードはほかにありません')
 }
 
+// ---- 一覧と本文の仕切り ----
+const appRef = ref<HTMLElement | null>(null)
+const listWidth = ref(loadListWidth())
+let dragFrom: { x: number; width: number } | null = null
+
+function onSplitterDown(e: PointerEvent) {
+  if (e.button !== 0) return
+  const list = appRef.value?.querySelector<HTMLElement>('.list-pane')
+  dragFrom = { x: e.clientX, width: list?.getBoundingClientRect().width ?? listWidth.value }
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  e.preventDefault()
+}
+
+function onSplitterMove(e: PointerEvent) {
+  if (!dragFrom) return
+  listWidth.value = clampListWidth(dragFrom.width + e.clientX - dragFrom.x, appRef.value?.clientWidth)
+}
+
+function onSplitterUp() {
+  if (!dragFrom) return
+  dragFrom = null
+  saveListWidth(listWidth.value)
+}
+
+function resetListWidth() {
+  listWidth.value = LIST_WIDTH_BASE
+  saveListWidth(listWidth.value)
+}
+
 // ---- キー操作(R5) ----
 const showHelp = ref(false)
 const lookup = computed(() => (settings.value ? buildLookup(settings.value.keymap) : new Map<string, Action>()))
@@ -436,7 +466,13 @@ function onSettingsChanged(s: Settings) {
 </script>
 
 <template>
-  <div class="app" :class="{ 'settings-mode': route.kind === 'settings' }" :data-pane="pane">
+  <div
+    ref="appRef"
+    class="app"
+    :class="{ 'settings-mode': route.kind === 'settings' }"
+    :data-pane="pane"
+    :style="{ '--list-w': `${listWidth}px` }"
+  >
     <div class="banner" v-if="authLost">
       ログインの期限が切れています。<button type="button" @click="relogin">ログインし直す</button>
     </div>
@@ -461,6 +497,17 @@ function onSettingsChanged(s: Settings) {
         @set-unread-only="setUnreadOnly"
         @set-sort-order="setSortOrder"
         @back="pane = 'side'"
+      />
+      <div
+        class="splitter"
+        role="separator"
+        aria-orientation="vertical"
+        title="ドラッグで幅を変える(ダブルクリックで元に戻す)"
+        @pointerdown="onSplitterDown"
+        @pointermove="onSplitterMove"
+        @pointerup="onSplitterUp"
+        @pointercancel="onSplitterUp"
+        @dblclick="resetListWidth"
       />
       <ArticleView
         ref="articleRef"

@@ -135,8 +135,38 @@ kbd {
 
 .app {
   display: grid;
-  grid-template-columns: 240px minmax(280px, 400px) 1fr;
+  /* --list-w は仕切りのドラッグで変わる(400〜800px)。既定より広いときは本文に 360px は残す */
+  --list-w: 400px;
+  grid-template-columns: 240px minmax(280px, min(var(--list-w), max(400px, 100% - 600px))) 1fr;
   height: 100%;
+}
+
+/* 一覧と本文の仕切り。一覧の右端に重ねる */
+.app > .sidebar {
+  grid-area: 1 / 1;
+}
+
+.app > .list-pane {
+  grid-area: 1 / 2;
+}
+
+.app > .article-pane {
+  grid-area: 1 / 3;
+}
+
+.splitter {
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: 7px;
+  margin-right: -4px;
+  z-index: 5;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.splitter:hover,
+.splitter:active {
+  background: var(--border);
 }
 
 .app.settings-mode {
@@ -675,8 +705,13 @@ kbd {
     grid-template-columns: 1fr;
   }
 
-  .app > .pane {
+  .app > .pane,
+  .app > .splitter {
     display: none;
+  }
+
+  .app > .pane {
+    grid-area: auto;
   }
 
   .app[data-pane='side'] > .sidebar,

@@ -363,6 +363,40 @@ try {
     await page.locator('.list-head select[aria-label="表示する記事"]').blur()
   })
 
+  await step('一覧と本文の仕切りをドラッグで動かせる(既定の 100%〜200%)、ダブルクリックで戻る', async () => {
+    const listWidth = () => page.locator('.list-pane').evaluate((e) => e.getBoundingClientRect().width)
+    const box = await page.locator('.splitter').boundingBox()
+    const x = box.x + box.width / 2
+    const y = box.y + 200
+    assert.equal(await listWidth(), 400)
+    const drag = async (dx) => {
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + dx / 2, y)
+      await page.mouse.move(x + dx, y)
+      await page.mouse.up()
+    }
+    await drag(150)
+    assert.equal(await listWidth(), 550)
+    await page.screenshot({ path: join(shotDir, 'list-wide.png') })
+    // 1280px の画面では本文に 360px を残すので 680px まで
+    await drag(1000)
+    assert.equal(await listWidth(), 680)
+    await page.mouse.move(x + 280, y)
+    await page.mouse.down()
+    await page.mouse.move(x - 500, y)
+    await page.mouse.up()
+    assert.equal(await listWidth(), 400)
+    await drag(100)
+    // 開き直しても覚えている
+    await page.reload()
+    await page.locator('.splitter').waitFor()
+    assert.equal(await listWidth(), 500)
+    await page.locator('.splitter').dblclick()
+    assert.equal(await listWidth(), 400)
+    assert.equal(await page.evaluate(() => localStorage.getItem('rss.listWidth')), null)
+  })
+
   await step('ダークモードで配色が変わる', async () => {
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.keyboard.press('n')
